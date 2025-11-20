@@ -1,0 +1,35 @@
+# Copyright (c) 2025 Nataliya Korovkina
+
+source "Kconfig.zephyr"
+
+menu "Z_IoT_Clock"
+
+menu "WiFi"
+
+config WIFI_CONN_TIMEOUT_SEC
+	int "Seconds between attempts to connect to the target AP"
+	default 10
+
+endmenu
+
+menu "Misc"
+
+config WALLCLOCK_TICK_SEC
+	int "Wallclock tick duration in sec"
+	default 1
+
+config DISPLAY_TIMER_FIRST_EXPIRE_SEC
+	int "Expire the Display Timer in DISPLAY_TIMER_FIRST_EXPIRE_SEC sec after its start"
+	default 5
+
+config TIMEZONE_NAME
+    string "Timezone name from the list in file utz/zones.c, array 'zone_names'. Example: \"New York\""
+
+config DISPLAY_TIME_TO_CONSOLE
+    bool "DISPLAY_TIME_TO_CONSOLE says to output timestamp to the console and not to initialize Pico Display or use LVGL"
+    default n
+
+endmenu
+
+endmenu
+

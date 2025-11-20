@@ -1,0 +1,35 @@
+From a0478f51f0e4918528ee46d1cea4594fb6bf375e Mon Sep 17 00:00:00 2001
+From: Nataliya Korovkina <malus.brandywine@gmail.com>
+Date: Mon, 17 Nov 2025 16:41:32 -0500
+Subject: [PATCH] shields: display: Add Pimoroni Pico Display overlay for Pico2
+ W
+
+Adds Pimoroni Pico Display Pack 2.8" overlay to be used for
+rpi_pico2_rp2350a_m33 board.
+
+Signed-off-by: Nataliya Korovkina <malus.brandywine@gmail.com>
+---
+ .../boards/rpi_pico2_rp2350a_m33_w.overlay            | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+ create mode 100644 boards/shields/pimoroni_pico_display28/boards/rpi_pico2_rp2350a_m33_w.overlay
+
+diff --git a/boards/shields/pimoroni_pico_display28/boards/rpi_pico2_rp2350a_m33_w.overlay b/boards/shields/pimoroni_pico_display28/boards/rpi_pico2_rp2350a_m33_w.overlay
+new file mode 100644
+index 00000000000..06462197a5c
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/boards/rpi_pico2_rp2350a_m33_w.overlay
+@@ -0,0 +1,11 @@
++/*
++ * Copyright (c) 2025 Nataliya Korovkina
++ *
++ * Derivated from rpi_pico_rp2040_w.overlay created by Dmitriy Korovkin (Copyright (c) 2025 Dmitriy
++ * Korovkin)
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++/* pico2_rp23502a_m33_w can use with the rpi_pico configuration. */
++#include "rpi_pico.overlay"
+-- 
+2.34.1
+

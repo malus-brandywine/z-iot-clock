@@ -1,0 +1,407 @@
+From 6130b9da93f76d8044e5e5c6f6d4a5d34306d571 Mon Sep 17 00:00:00 2001
+From: Dmitriy Korovkin <dnkorovkin@gmail.com>
+Date: Fri, 5 Sep 2025 00:09:19 -0400
+Subject: [PATCH 4/4] shields: displays: pimoroni Added Pimoroni Pico Display
+ Pack 2.8"
+
+Added initial support for Pimoroni Pico Display Pack 2.8" ST7789V
+based shield.
+
+Supported LCD display, leds and buttons.
+
+Signed-off-by: Dmitriy Korovkin <dnkorovkin@gmail.com>
+---
+ .../pimoroni_pico_display28/Kconfig.defconfig | 41 +++++++++++
+ .../pimoroni_pico_display28/Kconfig.shield    | 12 ++++
+ .../boards/rpi_pico.overlay                   | 21 ++++++
+ .../boards/rpi_pico_rp2040_w.overlay          |  9 +++
+ .../pimoroni_pico_display28/doc/index.rst     | 68 +++++++++++++++++++
+ .../pimoroni_pico_display28.overlay           | 10 +++
+ .../pimoroni_pico_display28_buttons.overlay   | 45 ++++++++++++
+ .../pimoroni_pico_display28_display.overlay   | 63 +++++++++++++++++
+ .../pimoroni_pico_display28_leds.overlay      | 33 +++++++++
+ .../pimoroni_pico_display28/shield.yml        |  7 ++
+ 10 files changed, 309 insertions(+)
+ create mode 100644 boards/shields/pimoroni_pico_display28/Kconfig.defconfig
+ create mode 100644 boards/shields/pimoroni_pico_display28/Kconfig.shield
+ create mode 100644 boards/shields/pimoroni_pico_display28/boards/rpi_pico.overlay
+ create mode 100644 boards/shields/pimoroni_pico_display28/boards/rpi_pico_rp2040_w.overlay
+ create mode 100644 boards/shields/pimoroni_pico_display28/doc/index.rst
+ create mode 100644 boards/shields/pimoroni_pico_display28/pimoroni_pico_display28.overlay
+ create mode 100644 boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_buttons.overlay
+ create mode 100644 boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_display.overlay
+ create mode 100644 boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_leds.overlay
+ create mode 100644 boards/shields/pimoroni_pico_display28/shield.yml
+
+diff --git a/boards/shields/pimoroni_pico_display28/Kconfig.defconfig b/boards/shields/pimoroni_pico_display28/Kconfig.defconfig
+new file mode 100644
+index 00000000000..5a4daa0603f
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/Kconfig.defconfig
+@@ -0,0 +1,41 @@
++# Copyright (c) 2025 TOKITA Hiroshi
++# Copyright (c) 2025 Dmitriy Korovkin
++# SPDX-License-Identifier: Apache-2.0
++
++if SHIELD_PIMORONI_PICO_DISPLAY28 || SHIELD_PIMORONI_PICO_DISPLAY28_DISPLAY
++
++if DISPLAY
++
++choice ST7789V_PIXEL_FORMAT
++	default ST7789V_RGB565
++endchoice
++
++if LVGL
++
++config LV_DPI_DEF
++	default 242
++
++config LV_Z_BITS_PER_PIXEL
++	default 16
++
++choice LV_COLOR_DEPTH
++	default LV_COLOR_DEPTH_16
++endchoice
++
++configdefault LV_COLOR_16_SWAP
++	default y
++
++configdefault LV_USE_ST7789
++	default y
++
++configdefault REGULATOR
++	default y
++
++endif # LVGL
++
++endif # DISPLAY
++
++configdefault LED
++	default y
++
++endif # SHIELD_PIMORONI_PICO_DISPLAY28
+diff --git a/boards/shields/pimoroni_pico_display28/Kconfig.shield b/boards/shields/pimoroni_pico_display28/Kconfig.shield
+new file mode 100644
+index 00000000000..03040135ed6
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/Kconfig.shield
+@@ -0,0 +1,12 @@
++# Copyright (c) 2025 TOKITA Hiroshi
++# Copyright (c) 2025 Dmitriy Korovkin
++# SPDX-License-Identifier: Apache-2.0
++
++config SHIELD_PIMORONI_PICO_DISPLAY28
++	def_bool $(shields_list_contains,pimoroni_pico_display28)
++
++config SHIELD_PIMORONI_PICO_DISPLAY28_DISPLAY
++	def_bool $(shields_list_contains,pimoroni_pico_display28_display)
++
++config SHIELD_PIMORONI_PICO_DISPLAY28_BUTTONS
++	def_bool $(shields_list_contains,pimoroni_pico_display28_buttons)
+diff --git a/boards/shields/pimoroni_pico_display28/boards/rpi_pico.overlay b/boards/shields/pimoroni_pico_display28/boards/rpi_pico.overlay
+new file mode 100644
+index 00000000000..b5bb480024c
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/boards/rpi_pico.overlay
+@@ -0,0 +1,21 @@
++/*
++ * Copyright (c) 2025 TOKITA Hiroshi
++ * Copyright (c) 2025 Dmitriy Korovkin
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++&pinctrl {
++    spi0_default: spi0_default {
++        group1 {
++            pinmux = <SPI0_CSN_P17>, <SPI0_SCK_P18>, <SPI0_TX_P19>;
++        };
++    };
++ };
++
++&spi0 {
++    pinctrl-0 = < &spi0_default >;
++    pinctrl-names = "default";
++    cs-gpios = <&pico_header 17 GPIO_ACTIVE_LOW>;
++    status = "okay";
++};
+diff --git a/boards/shields/pimoroni_pico_display28/boards/rpi_pico_rp2040_w.overlay b/boards/shields/pimoroni_pico_display28/boards/rpi_pico_rp2040_w.overlay
+new file mode 100644
+index 00000000000..4326bdb8148
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/boards/rpi_pico_rp2040_w.overlay
+@@ -0,0 +1,9 @@
++/*
++ * Copyright (c) 2025 TOKITA Hiroshi
++ * Copyright (c) 2025 Dmitriy Korovkin
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++/* pico_rp2040_w can use with the rpi_pico configuration. */
++#include "rpi_pico.overlay"
+diff --git a/boards/shields/pimoroni_pico_display28/doc/index.rst b/boards/shields/pimoroni_pico_display28/doc/index.rst
+new file mode 100644
+index 00000000000..08777b5e132
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/doc/index.rst
+@@ -0,0 +1,68 @@
++.. _pimoroni_pico_display28:
++
++Pimoroni 2.8inch LCD Display Module for Raspberry Pi Pico
++#########################################################
++
++Overview
++********
++
++The Pimoroni 2.8inch LCD Display Module for Raspberry Pi Pico is
++a 320x240/65K color IPS LCD module based on the ST7789V controller.
++This module connects via SPI.
++This display module has four buttons that the user program can use.
++It is convenient for implementing user interfaces.
++
++More information about the shield and Arduino adapter can be found at
++the `Pimoroni Pico Display Pack 2.8" website`_.
++
++Pin Assignments
++===============
++
+++-------+-----------+-------------------------------------------+
++| Name  | Function  | Usage                                     |
+++=======+===========+===========================================+
++| GP12  | GPIO      | User Key A                                |
+++-------+-----------+-------------------------------------------+
++| GP13  | GPIO      | User Key B                                |
+++-------+-----------+-------------------------------------------+
++| GP14  | GPIO      | User Key X                                |
+++-------+-----------+-------------------------------------------+
++| GP15  | GPIO      | User Key Y                                |
+++-------+-----------+-------------------------------------------+
++| GP16  | LCD_DC    | Data/Command control pin                  |
+++-------+-----------+-------------------------------------------+
++| GP17  | LCD_CS    | SPI Chip Select   (SPI0_CSN)              |
+++-------+-----------+-------------------------------------------+
++| GP18  | LCD_CLK   | SPI Clock input   (SPI0_SCK)              |
+++-------+-----------+-------------------------------------------+
++| GP19  | LCD_DIN   | SPI Data input    (SPI0_TX)               |
+++-------+-----------+-------------------------------------------+
++| GP20  | LCD_BL    | Backlight                                 |
+++-------+-----------+-------------------------------------------+
++| RUN   | LCD_RST   | Reset                                     |
+++-------+-----------+-------------------------------------------+
++| GP26  | GPIO      | Red Led                                   |
+++-------+-----------+-------------------------------------------+
++| GP27  | GPIO      | Green Led                                 |
+++-------+-----------+-------------------------------------------+
++| GP28  | DOWN      | Blue Led                                  |
+++-------+-----------+-------------------------------------------+
++
++Programming
++***********
++
++Set ``-DSHIELD=pimoroni_pico_display28`` when you invoke ``west build``. For example:
++
++.. zephyr-app-commands::
++   :zephyr-app: samples/subsys/display/lvgl
++   :board: rpi_pico
++   :shield: pimoroni_pico_display28
++   :goals: build
++
++References
++**********
++
++.. target-notes::
++
++.. _Pimoroni Pico Display Pack 2.8" website:
++   https://pimoroni.com/picodisplay28
+diff --git a/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28.overlay b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28.overlay
+new file mode 100644
+index 00000000000..4b117358769
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28.overlay
+@@ -0,0 +1,10 @@
++/*
++ * Copyright (c) 2025 TOKITA Hiroshi
++ * Copyright (c) 2025 Dmitriy Korovkin
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include "pimoroni_pico_display28_display.overlay"
++#include "pimoroni_pico_display28_buttons.overlay"
++#include "pimoroni_pico_display28_leds.overlay"
+diff --git a/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_buttons.overlay b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_buttons.overlay
+new file mode 100644
+index 00000000000..7dfc40a2bc2
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_buttons.overlay
+@@ -0,0 +1,45 @@
++/*
++ * Copyright (c) 2025 TOKITA Hiroshi
++ * Copyright (c) 2025 Dmitriy Korovkin
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include <zephyr/dt-bindings/gpio/gpio.h>
++#include <zephyr/dt-bindings/input/input-event-codes.h>
++#include <zephyr/dt-bindings/lvgl/lvgl.h>
++
++/ {
++	pimoroni_pico_display28_buttons: pimoroni_pico_display28-buttons {
++		compatible = "gpio-keys";
++
++		key_a: key_a {
++			label = "User key A";
++			gpios = <&pico_header 12 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
++			zephyr,code = <INPUT_KEY_A>;
++		};
++
++		key_b: key_b {
++			label = "User key B";
++			gpios = <&pico_header 13 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
++			zephyr,code = <INPUT_KEY_B>;
++		};
++		key_x: key_x {
++			label = "User key X";
++			gpios = <&pico_header 14 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
++			zephyr,code = <INPUT_KEY_X>;
++		};
++		key_y: key_y {
++			label = "User key Y";
++			gpios = <&pico_header 15 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
++			zephyr,code = <INPUT_KEY_Y>;
++		};
++	};
++
++	aliases {
++		sw0 = &key_a;
++		sw1 = &key_b;
++		sw2 = &key_x;
++		sw3 = &key_y;
++	};
++};
+diff --git a/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_display.overlay b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_display.overlay
+new file mode 100644
+index 00000000000..b56c272f0d2
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_display.overlay
+@@ -0,0 +1,63 @@
++/*
++ * Copyright (c) 2025 TOKITA Hiroshi
++ * Copyright (c) 2025 Dmitriy Korovkin
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include <zephyr/dt-bindings/gpio/gpio.h>
++#include <zephyr/dt-bindings/mipi_dbi/mipi_dbi.h>
++
++/ {
++	chosen {
++		zephyr,display = &st7789v_pimoroni_pico_display28;
++	};
++
++	mipi_dbi_pimoroni_pico_display28 {
++		compatible = "zephyr,mipi-dbi-spi";
++		spi-dev = <&spi0>;
++		dc-gpios = <&pico_header 16 GPIO_ACTIVE_HIGH>;
++                reset-gpios = <&pico_header 28 GPIO_ACTIVE_LOW>;
++		write-only;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		st7789v_pimoroni_pico_display28: st7789v@0 {
++			compatible = "sitronix,st7789v";
++			reg = <0>;
++			mipi-max-frequency = <20000000>;
++
++			width = <320>;
++			height = <240>;
++			x-offset = <0>;
++			y-offset = <0>;
++
++			vcom = <0x19>;
++			gctrl = <0x35>;
++			vrhs = <0x12>;
++			vdvs = <0x20>;
++			mdac = <0x77>;
++			gamma = <0x00>;
++			colmod = <0x05>;
++			lcm = <0x2c>;
++			porch-param = [0c 0c 00 33 33];
++			cmd2en-param = [5a 69 02 00];
++			pwctrl1-param = [a4 a1];
++			pvgam-param = [d0 08 11 08 0c 15 39 33 50 36 13 14 29 2d];
++			nvgam-param = [d0 08 10 08 06 06 39 44 51 0b 16 14 2f 31];
++			ram-param = [00 f0];
++			rgb-param = [40 02 14];
++			mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
++			status = "okay";
++		};
++	};
++
++	lcd_backlight_en {
++		compatible = "regulator-fixed";
++		regulator-name = "lcd_backlight_enable";
++		enable-gpios = <&pico_header 20 GPIO_ACTIVE_HIGH>;
++		regulator-boot-on;
++                status = "okay";
++	};
++};
+diff --git a/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_leds.overlay b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_leds.overlay
+new file mode 100644
+index 00000000000..ce45f381231
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/pimoroni_pico_display28_leds.overlay
+@@ -0,0 +1,33 @@
++/*
++ * Copyright (c) 2025 Dmitriy Korovkin
++ *
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#include <zephyr/dt-bindings/gpio/gpio.h>
++
++/* Leds for pimoroni_pico_display */
++/ {
++        shield_leds: leds {
++                compatible = "gpio-leds";
++                led0: led_0 {
++                        gpios = <&gpio0 26 GPIO_ACTIVE_LOW>;
++                        label = "RED_LED";
++                };
++                led1: led_1 {
++                        gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
++                        label = "GREEN_LED";
++                };
++                led2: led_2 {
++                        gpios = <&gpio0 28 GPIO_ACTIVE_LOW>;
++                        label = "BLUE_LED";
++                };
++                status = "okay";
++        };
++
++        aliases {
++                led0 = &led0;
++                led1 = &led1;
++                led2 = &led2;
++        };
++};
+diff --git a/boards/shields/pimoroni_pico_display28/shield.yml b/boards/shields/pimoroni_pico_display28/shield.yml
+new file mode 100644
+index 00000000000..124283438c2
+--- /dev/null
++++ b/boards/shields/pimoroni_pico_display28/shield.yml
+@@ -0,0 +1,7 @@
++shield:
++  name: pimoroni_pico_display28
++  full_name: Pimoroni Pico Display Pack 2.8"
++  vendor: pimoroni
++  supported_features:
++    - display
++    - input
+-- 
+2.34.1
+

@@ -1,0 +1,39 @@
+From f5d2544ab0335982ee46d0aa583f6d285a91e917 Mon Sep 17 00:00:00 2001
+From: Nataliya Korovkina <malus.brandywine@gmail.com>
+Date: Sat, 15 Nov 2025 16:30:48 -0500
+Subject: [PATCH] Add SNTP sync status flag
+
+The flag shows wheither the recent Sync request was successful or faulty. (The change is meaningful
+for z-iot-clock application.)
+
+Signed-off-by: Nataliya Korovkina <malus.brandywine@gmail.com>
+---
+ subsys/net/lib/config/init_clock_sntp.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/subsys/net/lib/config/init_clock_sntp.c b/subsys/net/lib/config/init_clock_sntp.c
+index 5eeae0a8df5..6f1ee01e7f3 100644
+--- a/subsys/net/lib/config/init_clock_sntp.c
++++ b/subsys/net/lib/config/init_clock_sntp.c
+@@ -13,6 +13,8 @@ LOG_MODULE_DECLARE(net_config, CONFIG_NET_CONFIG_LOG_LEVEL);
+ #include <zephyr/net/net_mgmt.h>
+ #include <zephyr/net/sntp.h>
+ 
++bool flag_no_sntp = true;
++
+ #ifdef CONFIG_NET_CONFIG_SNTP_INIT_RESYNC
+ static void sntp_resync_handler(struct k_work *work);
+ static K_WORK_DELAYABLE_DEFINE(sntp_resync_work_handle, sntp_resync_handler);
+@@ -63,6 +65,9 @@ int net_init_clock_via_sntp(void)
+ 	LOG_DBG("Time synced using SNTP");
+ 
+ end:
++
++    flag_no_sntp = (res < 0) ? true : false;
++
+ #ifdef CONFIG_NET_CONFIG_SNTP_INIT_RESYNC
+ 	k_work_reschedule(
+ 		&sntp_resync_work_handle,
+-- 
+2.34.1
+
